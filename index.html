@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Vegetable Supply Optimizer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">🌱</div>
+                    <div>
+                        <h1>Smart Vegetable Supply Optimizer</h1>
+                        <p>Greedy Fractional Knapsack Algorithm for Agriculture Logistics</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-chip">
+                        <span class="stat-label">Total Vegetables</span>
+                        <span class="stat-value" id="totalVegetablesCount">0</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-label">Optimization Status</span>
+                        <span class="stat-value status-ready">Ready</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Left Panel - Input Section -->
+            <div class="left-panel">
+                <!-- Container Capacity Section -->
+                <section class="card capacity-card">
+                    <div class="card-header">
+                        <h2>🚚 Container Configuration</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="containerCapacity">Container Capacity (kg)</label>
+                            <input 
+                                type="number" 
+                                id="containerCapacity" 
+                                placeholder="Enter capacity" 
+                                value="100"
+                                min="1"
+                                class="input-field"
+                            >
+                            <div class="capacity-display">
+                                <span id="capacityValue">100</span> kg
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Add Vegetable Section -->
+                <section class="card add-vegetable-card">
+                    <div class="card-header">
+                        <h2>➕ Add Vegetable</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="vegetableName">Vegetable Name</label>
+                            <input 
+                                type="text" 
+                                id="vegetableName" 
+                                placeholder="e.g., Tomato, Carrot" 
+                                class="input-field"
+                            >
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="weight">Weight (kg)</label>
+                                <input 
+                                    type="number" 
+                                    id="weight" 
+                                    placeholder="0.0" 
+                                    min="0.1"
+                                    step="0.1"
+                                    class="input-field"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="profit">Profit ($)</label>
+                                <input 
+                                    type="number" 
+                                    id="profit" 
+                                    placeholder="0.0" 
+                                    min="0.1"
+                                    step="0.1"
+                                    class="input-field"
+                                >
+                            </div>
+                        </div>
+                        <button id="addVegetableBtn" class="btn btn-primary btn-full">
+                            <span>Add Vegetable</span>
+                            <span class="btn-icon">➕</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Vegetables List Section -->
+                <section class="card vegetables-list-card">
+                    <div class="card-header">
+                        <h2>🥬 Vegetables Inventory</h2>
+                        <span class="badge" id="vegetablesCount">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="vegetablesList" class="vegetables-list">
+                            <div class="empty-state">
+                                <p>No vegetables added yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="optimizeBtn" class="btn btn-success btn-full">
+                        <span>🚀 Optimize Loading</span>
+                    </button>
+                    <button id="resetBtn" class="btn btn-danger btn-full">
+                        <span>🔄 Reset All</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Results Section -->
+            <div class="right-panel">
+                <!-- Results Overview -->
+                <section class="card results-overview">
+                    <div class="card-header">
+                        <h2>📊 Optimization Results</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-icon">💰</div>
+                                <div class="result-info">
+                                    <span class="result-label">Total Profit</span>
+                                    <span class="result-value" id="totalProfit">$0.00</span>
+                                </div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-icon">⚖️</div>
+                                <div class="result-info">
+                                    <span class="result-label">Used Capacity</span>
+                                    <span class="result-value" id="usedCapacity">0 kg</span>
+                                </div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-icon">📦</div>
+                                <div class="result-info">
+                                    <span class="result-label">Remaining Space</span>
+                                    <span class="result-value" id="remainingCapacity">0 kg</span>
+                                </div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-icon">📈</div>
+                                <div class="result-info">
+                                    <span class="result-label">Utilization Rate</span>
+                                    <span class="result-value" id="utilizationRate">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capacity Visualization -->
+                <section class="card capacity-visualization">
+                    <div class="card-header">
+                        <h2>📦 Capacity Visualization</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="capacityChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Selected Vegetables -->
+                <section class="card selected-vegetables">
+                    <div class="card-header">
+                        <h2>✅ Selected Vegetables</h2>
+                        <span class="badge" id="selectedCount">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="selectedList" class="vegetables-result-list">
+                            <div class="empty-state">
+                                <p>No vegetables selected yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Rejected Vegetables -->
+                <section class="card rejected-vegetables">
+                    <div class="card-header">
+                        <h2>❌ Rejected Vegetables</h2>
+                        <span class="badge" id="rejectedCount">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="rejectedList" class="vegetables-result-list">
+                            <div class="empty-state">
+                                <p>No vegetables rejected</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- How Greedy Algorithm Works Section -->
+        <section class="card how-it-works">
+            <div class="card-header">
+                <h2>🧠 How Greedy Fractional Knapsack Works</h2>
+            </div>
+            <div class="card-body">
+                <div class="algorithm-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Calculate Profit-to-Weight Ratio</h3>
+                            <p>For each vegetable, compute the ratio of profit per unit weight (Profit ÷ Weight). This ratio determines the efficiency of each vegetable.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Sort by Ratio (Descending)</h3>
+                            <p>Arrange all vegetables in descending order by their profit-to-weight ratio. Higher ratios come first, meaning more profitable items are considered first.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Greedy Selection</h3>
+                            <p>Iterate through sorted vegetables. For each item, if it fits entirely in the container, take it completely. If only partially fits, take the fractional amount that maximizes profit.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Maximize Profit</h3>
+                            <p>Continue until the container is full or all vegetables are processed. The result is maximum achievable profit within capacity constraints.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Complexity Analysis Table -->
+        <section class="card complexity-analysis">
+            <div class="card-header">
+                <h2>⚡ Algorithm Complexity Analysis</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-wrapper">
+                    <table class="complexity-table">
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Time Complexity</th>
+                                <th>Space Complexity</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="operation">Ratio Calculation</td>
+                                <td class="time-complexity">O(n)</td>
+                                <td class="space-complexity">O(1)</td>
+                                <td>Calculate profit-to-weight ratio for each of n vegetables</td>
+                            </tr>
+                            <tr>
+                                <td class="operation">Sorting</td>
+                                <td class="time-complexity">O(n log n)</td>
+                                <td class="space-complexity">O(1)</td>
+                                <td>Sort vegetables by ratio using optimal comparison sort</td>
+                            </tr>
+                            <tr>
+                                <td class="operation">Greedy Selection</td>
+                                <td class="time-complexity">O(n)</td>
+                                <td class="space-complexity">O(1)</td>
+                                <td>Iterate through sorted vegetables and select greedily</td>
+                            </tr>
+                            <tr>
+                                <td class="operation">Data Storage</td>
+                                <td class="time-complexity">O(n)</td>
+                                <td class="space-complexity">O(n)</td>
+                                <td>Store n vegetables with their properties and calculations</td>
+                            </tr>
+                            <tr>
+                                <td class="operation">Chart Rendering</td>
+                                <td class="time-complexity">O(n)</td>
+                                <td class="space-complexity">O(n)</td>
+                                <td>Render chart visualization for selected/rejected vegetables</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td class="operation"><strong>Overall Complexity</strong></td>
+                                <td class="time-complexity"><strong>O(n log n)</strong></td>
+                                <td class="space-complexity"><strong>O(n)</strong></td>
+                                <td>Dominated by sorting step; linear operations are negligible</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🌿 Smart Vegetable Supply Optimizer © 2026 | Agricultural Logistics Optimization System</p>
+            <p>Powered by Greedy Fractional Knapsack Algorithm | Modern JavaScript & Chart.js</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
